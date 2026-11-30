@@ -964,6 +964,22 @@ sock.sendMessage(jid, {
 `stickerAudio` must be a `Buffer` or `Uint8Array`. Do not set `ptt`; sound
 stickers use their own WhatsApp media envelope rather than a voice-note message.
 
+##### Sound Sticker in WhatsApp Channels (Newsletter)
+
+When sending to WhatsApp Channels (`@newsletter`), sound stickers are uploaded unencrypted to the newsletter CDN without streaming sidecars and attached natively as `stickerMessage.audioMessage` without wrapper 134:
+
+```javascript
+// Send directly via standard sendMessage:
+await sock.sendMessage('120363xxx@newsletter', {
+  sticker: await fs.promises.readFile('./path/to/sticker.webp'),
+  stickerAudio: await fs.promises.readFile('./path/to/audio.opus'),
+  isAnimated: true
+})
+
+// Or use the sendAudioSticker helper with a quoted message:
+await sock.sendAudioSticker('120363xxx@newsletter', m.quoted)
+```
+
 #### Audio
 
 ```javascript

@@ -61,3 +61,69 @@ test('regular stickers remain regular stickerMessage payloads', async () => {
     assert.ok(message.message.stickerMessage);
     assert.equal(message.message.audioStickerMessage, null);
 });
+
+test('sound sticker for newsletter uses direct stickerMessage with audioMessage without wrapper 134', async () => {
+    const uploads = [];
+    const upload = async (_path, options) => {
+        uploads.push({ mediaType: options.mediaType, newsletter: options.newsletter });
+        return {
+            mediaUrl: 'https://example.invalid/media',
+            directPath: '/media'
+        };
+    };
+    const message = await generateWAMessage('120363203083379699@newsletter', {
+        sticker: Buffer.from('RIFF____WEBP_newsletter_sound_sticker'),
+        stickerAudio: Buffer.alloc(30_000, 3),
+        isAnimated: true
+    }, {
+        upload,
+        logger: silentLogger,
+        userJid: '628987654321@s.whatsapp.net'
+    });
+
+    assert.equal(uploads.length, 2);
+    assert.equal(uploads.every(u => u.newsletter === true), true);
+    assert.equal(message.message.audioStickerMessage, null);
+    assert.ok(message.message.stickerMessage);
+    assert.ok(message.message.stickerMessage.audioMessage);
+    assert.equal(message.message.stickerMessage.isAnimated, true);
+    assert.equal(message.message.stickerMessage.audioMessage.mimetype, 'audio/ogg; codecs=opus');
+    assert.equal(message.message.stickerMessage.audioMessage.ptt, true);
+});
+
+test('sound sticker for newsletter accepts audio property alias and unwraps audioStickerMessage', async () => {
+    const upload = async () => ({ mediaUrl: 'https://example.invalid/media', directPath: '/media' });
+    const message = await generateWAMessage('120363203083379699@newsletter', {
+        sticker: Buffer.from('RIFF____WEBP_newsletter_sound_sticker'),
+        audio: Buffer.alloc(10_000, 1),
+        isAnimated: true
+    }, {
+        upload,
+        logger: silentLogger,
+        userJid: '628987654321@s.whatsapp.net'
+    });
+
+    assert.equal(message.message.audioStickerMessage, null);
+    assert.ok(message.message.stickerMessage);
+    assert.ok(message.message.stickerMessage.audioMessage);
+
+    // Test forwarding audioStickerMessage to newsletter
+    const forwardMsg = await generateWAMessage('120363203083379699@newsletter', {
+        audioStickerMessage: {
+            message: {
+                stickerMessage: {
+                    url: 'https://example.invalid/sticker',
+                    audioMessage: { url: 'https://example.invalid/audio' }
+                }
+            }
+        }
+    }, {
+        upload,
+        logger: silentLogger,
+        userJid: '628987654321@s.whatsapp.net'
+    });
+
+    assert.equal(forwardMsg.message.audioStickerMessage, null);
+    assert.ok(forwardMsg.message.stickerMessage);
+    assert.ok(forwardMsg.message.stickerMessage.audioMessage);
+});
