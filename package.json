@@ -1,6 +1,6 @@
 {
   "name": "@zireku/baileys",
-  "version": "0.3.39",
+  "version": "0.3.40",
   "description": "Enhanced Baileys WhatsApp Web API engine optimized by Zireku for high-performance bot architectures.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -105,5 +105,8 @@
     "underscore": "^1.13.8",
     "yaml@npm:^2.6.1": "^2.8.4"
   },
-  "packageManager": "yarn@4.9.2"
+  "packageManager": "yarn@4.9.2",
+  "optionalDependencies": {
+    "@roamhq/wrtc": "^0.7.0"
+  }
 }
